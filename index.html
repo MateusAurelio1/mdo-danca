@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mdo Dança</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+  <!-- Firebase Realtime Database SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+</head>
+<body>
+
+  <!-- TELA DE CARREGAMENTO -->
+  <div id="loading-screen" class="loading-screen">
+    <span class="loading-cross">✝</span>
+    <p class="loading-text" id="loading-text">Conectando…</p>
+    <div class="loading-bar"><div class="loading-bar-inner"></div></div>
+  </div>
+
+  <!-- BANNER: Firebase não configurado -->
+  <div id="config-banner" class="config-banner hidden">
+    <div class="config-banner-inner">
+      <span class="config-banner-icon">⚠</span>
+      <div>
+        <strong>Firebase não configurado</strong>
+        <p>Edite o arquivo <code>firebase-config.js</code> com as credenciais do seu projeto. Veja as instruções dentro do arquivo.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="app" id="app-root" style="display:none;">
+    <div class="container">
+
+      <!-- HEADER -->
+      <header class="header">
+        <button class="theme-toggle" id="btn-theme" title="Alternar tema">
+          <span class="theme-icon">☀</span>
+          <span class="theme-label">Tema Claro</span>
+        </button>
+        <span class="cross-icon">✝</span>
+        <h1>MDO <span>DANÇA</span></h1>
+        <p>Servir a Deus é um Privilégio</p>
+      </header>
+
+      <!-- ALERT -->
+      <div id="alert-box" class="alert hidden"></div>
+
+      <!-- TABS -->
+      <nav class="tabs">
+        <button class="tab active" data-tab="members">Membros</button>
+        <button class="tab" data-tab="register">Registro</button>
+        <button class="tab" data-tab="ranking">Ranking</button>
+      </nav>
+
+      <!-- TAB: MEMBERS -->
+      <section id="tab-members" class="tab-content active">
+        <div class="card">
+          <div class="card-title">✦ Cadastrar Novo Membro</div>
+          <div class="input-group">
+            <div class="field">
+              <label for="new-name">Nome completo</label>
+              <input type="text" id="new-name" placeholder="Ex: Maria Louize" />
+            </div>
+            <button class="btn btn-primary" id="btn-add-member">Cadastrar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">✦ Gerenciar Dados</div>
+          <div class="data-actions">
+            <div class="data-action-group">
+              <p class="data-desc">Salve uma cópia local de todos os dados em um arquivo .json.</p>
+              <button class="btn btn-outline" id="btn-export">⬇ Exportar Cópia</button>
+            </div>
+            <div class="data-divider"></div>
+            <div class="data-action-group">
+              <p class="data-desc">Remove permanentemente todos os membros e registros do sistema.</p>
+              <button class="btn btn-danger" id="btn-clear">✕ Limpar Tudo</button>
+            </div>
+          </div>
+          <div class="data-status">
+            <span class="data-status-dot dot-offline" id="status-dot"></span>
+            <span id="data-status-text">Conectando…</span>
+          </div>
+        </div>
+
+        <div class="section-title">
+          Membros Cadastrados (<span id="member-count">0</span>)
+        </div>
+        <div id="members-list">
+          <div class="empty-state">Nenhum membro cadastrado ainda.</div>
+        </div>
+      </section>
+
+      <!-- TAB: REGISTER -->
+      <section id="tab-register" class="tab-content">
+        <div class="card">
+          <div class="card-title">✦ Adicionar Registro</div>
+          <div id="register-no-members" class="hidden" style="color:var(--text-muted);font-style:italic;font-size:15px;">
+            Cadastre membros na aba "Membros" primeiro.
+          </div>
+          <div id="register-form">
+            <div class="input-group" style="margin-bottom:16px;">
+              <div class="field">
+                <label for="reg-member">Membro</label>
+                <select id="reg-member"><option value="">— Selecione —</option></select>
+              </div>
+              <div class="field" style="min-width:140px;max-width:180px;">
+                <label for="reg-date">Data</label>
+                <input type="date" id="reg-date" />
+              </div>
+            </div>
+            <div class="input-group" style="margin-bottom:20px;">
+              <div class="field num-field">
+                <label for="reg-m">Meditação</label>
+                <input type="number" id="reg-m" min="0" value="0" />
+              </div>
+              <div class="field num-field">
+                <label for="reg-d">Versículos</label>
+                <input type="number" id="reg-d" min="0" value="0" />
+              </div>
+              <div class="field num-field">
+                <label for="reg-o">Oração</label>
+                <input type="number" id="reg-o" min="0" value="0" />
+              </div>
+            </div>
+            <div style="margin-bottom:20px;">
+              <div class="field-label">Presença no dia</div>
+              <div class="attendance-toggle">
+                <button class="toggle-btn selected-present" id="btn-present">✓ Presente</button>
+                <button class="toggle-btn" id="btn-absent">✕ Faltou</button>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="btn-save-log">Salvar Registro</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">✦ Histórico de Registros</div>
+          <div id="log-list"><div class="empty-state">Nenhum registro ainda.</div></div>
+        </div>
+      </section>
+
+      <!-- TAB: RANKING -->
+      <section id="tab-ranking" class="tab-content">
+        <div class="card">
+          <div class="card-title">✦ Pódio — Versículos Decorados</div>
+          <div id="podium-wrap" class="podium-wrap">
+            <div class="empty-state">Nenhum dado disponível para o ranking.</div>
+          </div>
+        </div>
+        <div class="card" id="rest-card" style="display:none;">
+          <div class="card-title">✦ Demais Classificados</div>
+          <div id="rest-list" class="ranking-list"></div>
+        </div>
+        <div class="card" id="full-stats-card" style="display:none;">
+          <div class="card-title">✦ Estatísticas Completas</div>
+          <div id="full-stats-list" class="members-grid"></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
